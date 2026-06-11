@@ -1,0 +1,93 @@
+{
+    "direction_metrics": {
+        "accuracy": 0.430992,
+        "macro_f1": 0.366782,
+        "weighted_f1": 0.433456,
+        "classification_report": {
+            "상승": {
+                "precision": 0.6002252252252253,
+                "recall": 0.32108433734939756,
+                "f1-score": 0.41836734693877553,
+                "support": 1660.0
+            },
+            "하락": {
+                "precision": 0.10736196319018405,
+                "recall": 0.1876675603217158,
+                "f1-score": 0.13658536585365855,
+                "support": 373.0
+            },
+            "횡보": {
+                "precision": 0.46658851113716293,
+                "recall": 0.6562242374278648,
+                "f1-score": 0.5453922576224735,
+                "support": 1213.0
+            },
+            "accuracy": 0.43099199014171286,
+            "macro avg": {
+                "precision": 0.3913918998508574,
+                "recall": 0.3883253783663261,
+                "f1-score": 0.36678165680496916,
+                "support": 3246.0
+            },
+            "weighted avg": {
+                "precision": 0.49365118612236336,
+                "recall": 0.43099199014171286,
+                "f1-score": 0.43345562103445545,
+                "support": 3246.0
+            }
+        }
+    },
+    "risk_metrics": {
+        "accuracy": 0.87215,
+        "macro_f1": 0.628376,
+        "weighted_f1": 0.865196,
+        "classification_report": {
+            "고변동": {
+                "precision": 0.3726937269372694,
+                "recall": 0.29190751445086704,
+                "f1-score": 0.3273905996758509,
+                "support": 346.0
+            },
+            "정상": {
+                "precision": 0.9176470588235294,
+                "recall": 0.9413793103448276,
+                "f1-score": 0.9293617021276596,
+                "support": 2900.0
+            },
+            "accuracy": 0.8721503388786198,
+            "macro avg": {
+                "precision": 0.6451703928803993,
+                "recall": 0.6166434123978473,
+                "f1-score": 0.6283761509017552,
+                "support": 3246.0
+            },
+            "weighted avg": {
+                "precision": 0.8595589957204345,
+                "recall": 0.8721503388786198,
+                "f1-score": 0.8651959592292229,
+                "support": 3246.0
+            }
+        }
+    },
+    "latest_result": {
+        "date": "2026-02-19 00:00:00",
+        "direction_pred_label": "횡보",
+        "final_direction": "횡보",
+        "direction_proba": {
+            "상승": 20.95,
+            "하락": 15.21,
+            "횡보": 63.84
+        },
+        "risk_pred_label": "정상",
+        "risk_proba": {
+            "고변동": 10.06,
+            "정상": 89.94
+        },
+        "allocation": {
+            "주식": 50,
+            "채권": 30,
+            "현금": 20
+        },
+        "allocation_reason": "횡보 가능성이 높아 균형 배분"
+    }
+}

@@ -1,0 +1,169 @@
+{
+    "model_structure": "two_stage_direction_and_risk",
+    "direction_model_type": "RandomForestClassifier",
+    "risk_model_type": "RandomForestClassifier",
+    "direction_labels": [
+        "상승",
+        "하락",
+        "횡보"
+    ],
+    "risk_labels": [
+        "고변동",
+        "정상"
+    ],
+    "direction_feature_cols": [
+        "daily_return",
+        "log_return",
+        "return_3d",
+        "return_5d",
+        "return_10d",
+        "return_20d",
+        "return_60d",
+        "return_5d_zscore",
+        "return_20d_zscore",
+        "price_ma_5_gap",
+        "price_ma_20_gap",
+        "price_ma_60_gap",
+        "ma_gap_5_20",
+        "ma_gap_20_60",
+        "trend_slope_20",
+        "trend_slope_60",
+        "positive_return_ratio_20",
+        "drawdown",
+        "price_position_20",
+        "price_position_60",
+        "close_to_20d_high",
+        "close_to_60d_high",
+        "volatility_5d",
+        "volatility_20d",
+        "volatility_60d",
+        "volatility_ratio_5_20",
+        "volatility_ratio_20_60",
+        "downside_volatility_20d",
+        "volume_change",
+        "volume_ratio_20",
+        "volume_zscore_20"
+    ],
+    "risk_feature_cols": [
+        "volatility_5d",
+        "volatility_20d",
+        "volatility_60d",
+        "volatility_ratio_5_20",
+        "volatility_ratio_20_60",
+        "downside_volatility_20d",
+        "daily_return",
+        "log_return",
+        "return_3d",
+        "return_5d",
+        "return_10d",
+        "return_20d",
+        "return_60d",
+        "return_5d_zscore",
+        "return_20d_zscore",
+        "drawdown",
+        "price_position_20",
+        "price_position_60",
+        "close_to_20d_high",
+        "close_to_60d_high",
+        "volume_change",
+        "volume_ratio_20",
+        "volume_zscore_20",
+        "trend_slope_20",
+        "trend_slope_60",
+        "positive_return_ratio_20"
+    ],
+    "metrics": {
+        "direction_metrics": {
+            "accuracy": 0.430992,
+            "macro_f1": 0.366782,
+            "weighted_f1": 0.433456,
+            "classification_report": {
+                "상승": {
+                    "precision": 0.6002252252252253,
+                    "recall": 0.32108433734939756,
+                    "f1-score": 0.41836734693877553,
+                    "support": 1660.0
+                },
+                "하락": {
+                    "precision": 0.10736196319018405,
+                    "recall": 0.1876675603217158,
+                    "f1-score": 0.13658536585365855,
+                    "support": 373.0
+                },
+                "횡보": {
+                    "precision": 0.46658851113716293,
+                    "recall": 0.6562242374278648,
+                    "f1-score": 0.5453922576224735,
+                    "support": 1213.0
+                },
+                "accuracy": 0.43099199014171286,
+                "macro avg": {
+                    "precision": 0.3913918998508574,
+                    "recall": 0.3883253783663261,
+                    "f1-score": 0.36678165680496916,
+                    "support": 3246.0
+                },
+                "weighted avg": {
+                    "precision": 0.49365118612236336,
+                    "recall": 0.43099199014171286,
+                    "f1-score": 0.43345562103445545,
+                    "support": 3246.0
+                }
+            }
+        },
+        "risk_metrics": {
+            "accuracy": 0.87215,
+            "macro_f1": 0.628376,
+            "weighted_f1": 0.865196,
+            "classification_report": {
+                "고변동": {
+                    "precision": 0.3726937269372694,
+                    "recall": 0.29190751445086704,
+                    "f1-score": 0.3273905996758509,
+                    "support": 346.0
+                },
+                "정상": {
+                    "precision": 0.9176470588235294,
+                    "recall": 0.9413793103448276,
+                    "f1-score": 0.9293617021276596,
+                    "support": 2900.0
+                },
+                "accuracy": 0.8721503388786198,
+                "macro avg": {
+                    "precision": 0.6451703928803993,
+                    "recall": 0.6166434123978473,
+                    "f1-score": 0.6283761509017552,
+                    "support": 3246.0
+                },
+                "weighted avg": {
+                    "precision": 0.8595589957204345,
+                    "recall": 0.8721503388786198,
+                    "f1-score": 0.8651959592292229,
+                    "support": 3246.0
+                }
+            }
+        },
+        "latest_result": {
+            "date": "2026-02-19 00:00:00",
+            "direction_pred_label": "횡보",
+            "final_direction": "횡보",
+            "direction_proba": {
+                "상승": 20.95,
+                "하락": 15.21,
+                "횡보": 63.84
+            },
+            "risk_pred_label": "정상",
+            "risk_proba": {
+                "고변동": 10.06,
+                "정상": 89.94
+            },
+            "allocation": {
+                "주식": 50,
+                "채권": 30,
+                "현금": 20
+            },
+            "allocation_reason": "횡보 가능성이 높아 균형 배분"
+        }
+    },
+    "note": "Two-stage model. Direction model predicts 상승/하락/횡보. Risk model predicts 정상/고변동. Time-series split used. Future columns excluded to avoid leakage."
+}
