@@ -70,6 +70,39 @@ function riskClassName(riskClass: string) {
   return "bg-slate-50 text-slate-700 ring-slate-200";
 }
 
+function translateComment(comment: string) {
+  const translations: Record<string, string> = {
+    "위험 상태는 정상이며 중립적 참여 구간입니다.": "Risk conditions are normal, with a neutral participation signal.",
+    "하락 강화와 고변동 가능성이 있어 비중 확대를 보수적으로 판단해야 합니다.":
+      "Downside strength and elevated volatility risk are present, so increasing exposure should be considered conservatively.",
+  };
+
+  return translations[comment] ?? comment;
+}
+
+function translateInsight(insight: string) {
+  const portfolioMatch = insight.match(
+    /^현재 전체 포트폴리오 비중은 주식 ([\d.]+)%, 채권 ([\d.]+)%, 현금 ([\d.]+)%입니다\.$/,
+  );
+  if (portfolioMatch) {
+    const [, stock, bond, cash] = portfolioMatch;
+    return `Current portfolio allocation is ${stock}% stocks, ${bond}% bonds, and ${cash}% cash.`;
+  }
+
+  const cautionMatch = insight.match(/^(.+)는 하락 강화 또는 고변동 신호가 상대적으로 높아 비중 확대에 주의가 필요합니다\.$/);
+  if (cautionMatch) {
+    return `${cautionMatch[1]} has relatively high downside-strength or high-volatility signals; be careful before increasing exposure.`;
+  }
+
+  const normalMatch = insight.match(/^분석된 (\d+)개 종목 중 (\d+)개가 NORMAL 상태입니다\.$/);
+  if (normalMatch) {
+    const [, total, normal] = normalMatch;
+    return `${normal} of ${total} analyzed assets are in a NORMAL regime.`;
+  }
+
+  return insight;
+}
+
 function AllocationDonut({ totals }: { totals: PortfolioTotals }) {
   const stock = Math.max(0, totals.stock * 100);
   const bond = Math.max(0, totals.bond * 100);
@@ -203,7 +236,9 @@ export default async function DashboardPage() {
                       <td className="px-5 py-4 text-slate-700">{signal.direction_class}</td>
                       <td className="px-5 py-4 text-slate-700">{signal.allocation_class}</td>
                       <td className="px-5 py-4 font-semibold">{pct(signal.stock_weight)}</td>
-                      <td className="max-w-md px-5 py-4 leading-6 text-slate-700">{signal.comment || "No comment"}</td>
+                      <td className="max-w-md px-5 py-4 leading-6 text-slate-700">
+                        {signal.comment ? translateComment(signal.comment) : "No comment"}
+                      </td>
                       <td className="px-5 py-4 text-slate-600">{signal.warnings.length ? signal.warnings.join(", ") : "None"}</td>
                     </tr>
                   ))
@@ -226,7 +261,7 @@ export default async function DashboardPage() {
               {data.insights.map((insight) => (
                 <li key={insight} className="flex gap-3">
                   <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />
-                  <span>{insight}</span>
+                  <span>{translateInsight(insight)}</span>
                 </li>
               ))}
             </ul>
