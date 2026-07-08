@@ -10,5 +10,11 @@ __pycache__/
 *.py[cod]
 .venv/
 
+# Frontend runtime artifacts
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
 # Generated backend prediction cache
 프로그램제작/portfolio_regime_advisor_backend_v0_2_yahoo_fallback_package/data/predictions/

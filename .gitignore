@@ -1,0 +1,8 @@
+# Frontend runtime artifacts
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/*.tsbuildinfo
+
+# Local environment files
+frontend/.env.local
