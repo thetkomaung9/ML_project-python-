@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  background: #eef1e8;
+}
+
+body {
+  margin: 0;
+  background:
+    linear-gradient(180deg, rgba(238, 241, 232, 0.96), rgba(247, 248, 243, 1)),
+    #eef1e8;
+  color: #17211b;
+}
+
+* {
+  box-sizing: border-box;
+}

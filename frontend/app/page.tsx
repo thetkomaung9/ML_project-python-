@@ -1,0 +1,251 @@
+type PortfolioTotals = {
+  stock: number;
+  bond: number;
+  cash: number;
+};
+
+type SignalItem = {
+  ticker: string;
+  risk_class: string;
+  direction_class: string;
+  allocation_class: string;
+  stock_weight: number;
+  bond_weight: number;
+  cash_weight: number;
+  comment: string;
+  warnings: string[];
+};
+
+type DashboardPayload = {
+  as_of_date: string | null;
+  model_version: string;
+  horizon: string;
+  data_source: {
+    provider?: string;
+    status?: string;
+    input_dir?: string;
+  };
+  portfolio_totals: PortfolioTotals;
+  latest_signals: SignalItem[];
+  insights: string[];
+  validation?: {
+    ok?: boolean;
+    messages?: Array<{ level?: string; code?: string; message?: string }>;
+  };
+};
+
+const ASSETS = "QQQ,SPY,AAPL,SOXX,NVDA";
+const HORIZON = "10D";
+
+function apiBaseUrl() {
+  return process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
+}
+
+async function fetchDashboard(): Promise<{ data?: DashboardPayload; error?: string }> {
+  const url = `${apiBaseUrl()}/dashboard?assets=${ASSETS}&horizon=${HORIZON}`;
+
+  try {
+    const response = await fetch(url, { next: { revalidate: 60 } });
+    if (!response.ok) {
+      const body = await response.text();
+      return { error: `Backend returned ${response.status}. ${body || response.statusText}` };
+    }
+    return { data: (await response.json()) as DashboardPayload };
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : "Unable to reach the backend dashboard endpoint.",
+    };
+  }
+}
+
+function pct(value: number) {
+  return `${(value * 100).toFixed(1)}%`;
+}
+
+function riskClassName(riskClass: string) {
+  const normalized = riskClass.toUpperCase();
+  if (normalized === "NORMAL") return "bg-emerald-50 text-emerald-700 ring-emerald-200";
+  if (normalized === "WATCH") return "bg-amber-50 text-amber-700 ring-amber-200";
+  if (normalized === "HIGH") return "bg-red-50 text-red-700 ring-red-200";
+  return "bg-slate-50 text-slate-700 ring-slate-200";
+}
+
+function AllocationDonut({ totals }: { totals: PortfolioTotals }) {
+  const stock = Math.max(0, totals.stock * 100);
+  const bond = Math.max(0, totals.bond * 100);
+  const cash = Math.max(0, totals.cash * 100);
+  const background = `conic-gradient(#2563eb 0 ${stock}%, #14b8a6 ${stock}% ${stock + bond}%, #f59e0b ${
+    stock + bond
+  }% ${stock + bond + cash}%, #d8ddd2 ${stock + bond + cash}% 100%)`;
+
+  return (
+    <div className="flex items-center gap-6">
+      <div
+        aria-label="Portfolio allocation donut"
+        className="relative h-36 w-36 shrink-0 rounded-full"
+        style={{ background }}
+      >
+        <div className="absolute inset-5 rounded-full bg-white" />
+      </div>
+      <div className="grid min-w-0 gap-3 text-sm">
+        <Legend color="bg-blue-600" label="Stock" value={pct(totals.stock)} />
+        <Legend color="bg-teal-500" label="Bond" value={pct(totals.bond)} />
+        <Legend color="bg-amber-500" label="Cash" value={pct(totals.cash)} />
+      </div>
+    </div>
+  );
+}
+
+function Legend({ color, label, value }: { color: string; label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className={`h-3 w-3 rounded-full ${color}`} />
+      <span className="w-14 text-slate-600">{label}</span>
+      <span className="font-semibold text-ink">{value}</span>
+    </div>
+  );
+}
+
+function SummaryCard({ label, value, tone }: { label: string; value: string; tone: string }) {
+  return (
+    <section className="rounded-lg bg-white p-5 shadow-soft ring-1 ring-black/5">
+      <p className="text-sm font-medium text-slate-500">{label}</p>
+      <p className={`mt-3 text-4xl font-semibold ${tone}`}>{value}</p>
+    </section>
+  );
+}
+
+function ErrorPanel({ message }: { message: string }) {
+  return (
+    <main className="min-h-screen bg-panel px-5 py-8 text-ink sm:px-8">
+      <section className="mx-auto max-w-3xl rounded-lg bg-white p-6 shadow-soft ring-1 ring-red-100">
+        <p className="text-sm font-semibold uppercase tracking-wide text-red-700">Dashboard unavailable</p>
+        <h1 className="mt-3 text-2xl font-semibold">Backend request failed</h1>
+        <p className="mt-4 text-sm leading-6 text-slate-700">{message}</p>
+      </section>
+    </main>
+  );
+}
+
+export default async function DashboardPage() {
+  const { data, error } = await fetchDashboard();
+
+  if (error || !data) {
+    return <ErrorPanel message={error ?? "Dashboard response was empty."} />;
+  }
+
+  return (
+    <main className="min-h-screen bg-panel px-5 py-8 text-ink sm:px-8">
+      <div className="mx-auto max-w-7xl">
+        <header className="flex flex-col gap-5 border-b border-black/10 pb-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Portfolio Regime Advisor</p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-normal sm:text-4xl">Risk Regime Dashboard</h1>
+          </div>
+          <dl className="grid gap-3 text-sm sm:grid-cols-3 lg:min-w-[580px]">
+            <HeaderMetric label="Model" value={data.model_version} />
+            <HeaderMetric label="As of" value={data.as_of_date ?? "Unknown"} />
+            <HeaderMetric label="Source" value={`${data.data_source.status ?? "unknown"} · ${data.horizon}`} />
+          </dl>
+        </header>
+
+        {data.validation?.ok === false ? (
+          <section className="mt-6 rounded-lg bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+            {(data.validation.messages ?? []).map((message, index) => (
+              <p key={`${message.code ?? "message"}-${index}`}>{message.message}</p>
+            ))}
+          </section>
+        ) : null}
+
+        <section className="mt-8 grid gap-4 md:grid-cols-3">
+          <SummaryCard label="Stock Weight" value={pct(data.portfolio_totals.stock)} tone="text-blue-700" />
+          <SummaryCard label="Bond Weight" value={pct(data.portfolio_totals.bond)} tone="text-teal-700" />
+          <SummaryCard label="Cash Weight" value={pct(data.portfolio_totals.cash)} tone="text-amber-700" />
+        </section>
+
+        <section className="mt-6 rounded-lg bg-white p-5 shadow-soft ring-1 ring-black/5">
+          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="text-xl font-semibold">Portfolio Allocation</h2>
+              <p className="mt-1 text-sm text-slate-600">{data.data_source.provider ?? "prediction_file"}</p>
+            </div>
+            <AllocationDonut totals={data.portfolio_totals} />
+          </div>
+        </section>
+
+        <section className="mt-8 overflow-hidden rounded-lg bg-white shadow-soft ring-1 ring-black/5">
+          <div className="border-b border-black/10 px-5 py-4">
+            <h2 className="text-xl font-semibold">Latest Signals</h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-5 py-3">Ticker</th>
+                  <th className="px-5 py-3">Risk</th>
+                  <th className="px-5 py-3">Direction</th>
+                  <th className="px-5 py-3">Allocation</th>
+                  <th className="px-5 py-3">Stock</th>
+                  <th className="px-5 py-3">Comment</th>
+                  <th className="px-5 py-3">Warnings</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {data.latest_signals.length > 0 ? (
+                  data.latest_signals.map((signal) => (
+                    <tr key={signal.ticker} className="align-top">
+                      <td className="px-5 py-4 font-semibold">{signal.ticker}</td>
+                      <td className="px-5 py-4">
+                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${riskClassName(signal.risk_class)}`}>
+                          {signal.risk_class}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-slate-700">{signal.direction_class}</td>
+                      <td className="px-5 py-4 text-slate-700">{signal.allocation_class}</td>
+                      <td className="px-5 py-4 font-semibold">{pct(signal.stock_weight)}</td>
+                      <td className="max-w-md px-5 py-4 leading-6 text-slate-700">{signal.comment || "No comment"}</td>
+                      <td className="px-5 py-4 text-slate-600">{signal.warnings.length ? signal.warnings.join(", ") : "None"}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td className="px-5 py-8 text-center text-slate-600" colSpan={7}>
+                      No latest signals returned by the backend.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="mt-8 rounded-lg bg-ink p-6 text-white shadow-soft">
+          <h2 className="text-xl font-semibold">Insights</h2>
+          {data.insights.length > 0 ? (
+            <ul className="mt-4 grid gap-3 text-sm leading-6 text-white/85">
+              {data.insights.map((insight) => (
+                <li key={insight} className="flex gap-3">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />
+                  <span>{insight}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-sm text-white/75">No insights returned by the backend.</p>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function HeaderMetric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg bg-white px-4 py-3 shadow-soft ring-1 ring-black/5">
+      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
+      <dd className="mt-1 truncate font-semibold text-ink" title={value}>
+        {value}
+      </dd>
+    </div>
+  );
+}
