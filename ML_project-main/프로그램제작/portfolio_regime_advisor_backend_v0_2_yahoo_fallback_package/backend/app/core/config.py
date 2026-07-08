@@ -7,6 +7,10 @@ from typing import List
 from pydantic import BaseModel, Field
 
 
+PACKAGE_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_INPUT_DIR = PACKAGE_ROOT / "data" / "predictions"
+
+
 class AppSettings(BaseModel):
     app_name: str = "Portfolio Regime Advisor Backend"
     app_version: str = "0.2.0"
@@ -15,7 +19,7 @@ class AppSettings(BaseModel):
     default_assets: List[str] = Field(default_factory=lambda: ["QQQ", "SPY", "AAPL", "SOXX", "NVDA"])
     default_horizon: str = "10D"
     default_data_provider: str = "auto"
-    input_dir: Path = Path("/mnt/data")
+    input_dir: Path = DEFAULT_INPUT_DIR
     storage_dir: Path = Path("storage")
     model_dir: Path = Path("models")
     cache_dir: Path = Path("storage/cache")

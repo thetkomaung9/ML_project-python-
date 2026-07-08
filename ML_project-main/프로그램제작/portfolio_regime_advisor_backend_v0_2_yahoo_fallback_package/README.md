@@ -16,10 +16,19 @@
 ## 기본 실행
 
 ```bash
-cd portfolio_regime_advisor_backend
+cd ML_project-main/프로그램제작/portfolio_regime_advisor_backend_v0_2_yahoo_fallback_package
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 export PYTHONPATH=$PWD:$PYTHONPATH
+python scripts/prepare_prediction_data.py --clean
 uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+기본 prediction 입력 폴더는 이 패키지 안의 `data/predictions/`입니다. 다른 위치를 사용하려면 실행 전에 `PRA_INPUT_DIR`를 지정합니다.
+
+```bash
+export PRA_INPUT_DIR=/path/to/flat/predictions
 ```
 
 Windows:
@@ -166,6 +175,29 @@ Next.js + React + TypeScript + Tailwind CSS
 Charts: Recharts / ECharts / Lightweight Charts
 ```
 
+## Backend + Frontend 로컬 실행
+
+터미널 1:
+
+```bash
+cd ML_project-main/프로그램제작/portfolio_regime_advisor_backend_v0_2_yahoo_fallback_package
+source .venv/bin/activate
+export PYTHONPATH=$PWD:$PYTHONPATH
+python scripts/prepare_prediction_data.py --clean
+uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+터미널 2:
+
+```bash
+cd frontend
+cp .env.local.example .env.local
+npm install
+npm run dev
+```
+
+프론트엔드는 기본적으로 `http://127.0.0.1:8000/dashboard?assets=QQQ,SPY,AAPL,SOXX,NVDA&horizon=10D`를 호출합니다. 백엔드 주소를 바꿀 때는 `frontend/.env.local`의 `NEXT_PUBLIC_API_BASE_URL` 값을 수정합니다.
+
 ## Smoke Test
 
 ```bash
@@ -252,4 +284,3 @@ US ticker: QQQ → QQQ
 KR/KOSPI 기본: 005930 → 005930.KS
 KOSDAQ: market=KQ 또는 ticker에 .KQ 직접 입력
 ```
-
