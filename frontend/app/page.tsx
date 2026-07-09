@@ -37,6 +37,30 @@ type DashboardPayload = {
 const ASSETS = "QQQ,SPY,AAPL,SOXX,NVDA";
 const HORIZON = "10D";
 
+const CLASSIFICATION_PERFORMANCE = [
+  { task: "High-Vol (5D)", accuracy: "71.0%", rocAuc: "76.4%" },
+  { task: "High-Vol (10D)", accuracy: "72.0%", rocAuc: "78.5%" },
+  { task: "High-Vol (20D)", accuracy: "71.9%", rocAuc: "76.8%" },
+  { task: "Down-Risk", accuracy: "54.3%", rocAuc: "51.7%", weak: true },
+  { task: "Up-Strength (5D)", accuracy: "74.4%", rocAuc: "80.6%" },
+  { task: "Up-Strength (10D)", accuracy: "77.9%", rocAuc: "83.6%" },
+  { task: "Up-Strength (20D)", accuracy: "79.1%", rocAuc: "85.0%" },
+] as const;
+
+const BACKTEST_BENCHMARKS = [
+  { portfolio: "Strategy (after cost)", cagr: "16.8%", maxDd: "-25.3%", sharpe: "1.28" },
+  { portfolio: "Buy & Hold", cagr: "20.4%", maxDd: "-35.1%", sharpe: "1.00" },
+  { portfolio: "60/40 Benchmark", cagr: "13.1%", maxDd: "-27.8%", sharpe: "1.05" },
+  { portfolio: "Static 50/30/20", cagr: "11.2%", maxDd: "-23.0%", sharpe: "1.08" },
+] as const;
+
+const MODEL_LIMITATIONS = [
+  "Overfitting risk: heavily tuned on one historical window",
+  "Backtested only - no live forward-test yet",
+  "Down-risk prediction is near-random (AUC 0.517)",
+  "Dashboard reflects a static snapshot, not live-updating data",
+] as const;
+
 function apiBaseUrl() {
   return process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
 }
@@ -160,6 +184,91 @@ function ErrorPanel({ message }: { message: string }) {
   );
 }
 
+function ModelValidationSection() {
+  return (
+    <section className="mt-6 rounded-lg bg-white shadow-soft ring-1 ring-black/5">
+      <div className="border-b border-black/10 px-5 py-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Reference</p>
+        <h2 className="mt-1 text-lg font-semibold">Model Validation</h2>
+      </div>
+
+      <div className="grid gap-5 p-5 lg:grid-cols-2">
+        <div>
+          <h3 className="text-sm font-semibold text-ink">Classification Performance</h3>
+          <div className="mt-3 overflow-hidden rounded-lg ring-1 ring-black/5">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+              <thead className="bg-slate-50 uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-4 py-2.5">Task</th>
+                  <th className="px-4 py-2.5 text-right">Accuracy</th>
+                  <th className="px-4 py-2.5 text-right">ROC-AUC</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {CLASSIFICATION_PERFORMANCE.map((row) => (
+                  <tr key={row.task} className={row.weak ? "bg-amber-50/70" : undefined}>
+                    <td className="px-4 py-3 font-medium text-slate-800">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span>{row.task}</span>
+                        {row.weak ? (
+                          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${riskClassName("WATCH")}`}>
+                            Near random
+                          </span>
+                        ) : null}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold text-slate-700">{row.accuracy}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-slate-700">{row.rocAuc}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold text-ink">Backtest vs. Benchmarks</h3>
+          <p className="mt-1 text-xs text-slate-500">QQQ, 2013-2026</p>
+          <div className="mt-3 overflow-hidden rounded-lg ring-1 ring-black/5">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+              <thead className="bg-slate-50 uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th className="px-4 py-2.5">Portfolio</th>
+                  <th className="px-4 py-2.5 text-right">CAGR</th>
+                  <th className="px-4 py-2.5 text-right">Max DD</th>
+                  <th className="px-4 py-2.5 text-right">Sharpe</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {BACKTEST_BENCHMARKS.map((row) => (
+                  <tr key={row.portfolio}>
+                    <td className="px-4 py-3 font-medium text-slate-800">{row.portfolio}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-slate-700">{row.cagr}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-slate-700">{row.maxDd}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-slate-700">{row.sharpe}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="rounded-lg bg-amber-50 p-4 text-xs text-amber-900 ring-1 ring-amber-200 lg:col-span-2">
+          <h3 className="font-semibold">Limitations</h3>
+          <ul className="mt-2 grid gap-1.5 leading-5 sm:grid-cols-2">
+            {MODEL_LIMITATIONS.map((limitation) => (
+              <li key={limitation} className="flex gap-2">
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-amber-600" />
+                <span>{limitation}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default async function DashboardPage() {
   const { data, error } = await fetchDashboard();
 
@@ -253,6 +362,8 @@ export default async function DashboardPage() {
             </table>
           </div>
         </section>
+
+        <ModelValidationSection />
 
         <section className="mt-8 rounded-lg bg-ink p-6 text-white shadow-soft">
           <h2 className="text-xl font-semibold">Insights</h2>
