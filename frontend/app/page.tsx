@@ -38,13 +38,13 @@ const ASSETS = "QQQ,SPY,AAPL,SOXX,NVDA";
 const HORIZON = "10D";
 
 const CLASSIFICATION_PERFORMANCE = [
-  { task: "High-Vol (5D)", accuracy: "71.0%", rocAuc: "76.4%" },
-  { task: "High-Vol (10D)", accuracy: "72.0%", rocAuc: "78.5%" },
-  { task: "High-Vol (20D)", accuracy: "71.9%", rocAuc: "76.8%" },
+  { task: "High-Vol (5D)", accuracy: "71.0%", rocAuc: "76.4%", weak: false },
+  { task: "High-Vol (10D)", accuracy: "72.0%", rocAuc: "78.5%", weak: false },
+  { task: "High-Vol (20D)", accuracy: "71.9%", rocAuc: "76.8%", weak: false },
   { task: "Down-Risk", accuracy: "54.3%", rocAuc: "51.7%", weak: true },
-  { task: "Up-Strength (5D)", accuracy: "74.4%", rocAuc: "80.6%" },
-  { task: "Up-Strength (10D)", accuracy: "77.9%", rocAuc: "83.6%" },
-  { task: "Up-Strength (20D)", accuracy: "79.1%", rocAuc: "85.0%" },
+  { task: "Up-Strength (5D)", accuracy: "74.4%", rocAuc: "80.6%", weak: false },
+  { task: "Up-Strength (10D)", accuracy: "77.9%", rocAuc: "83.6%", weak: false },
+  { task: "Up-Strength (20D)", accuracy: "79.1%", rocAuc: "85.0%", weak: false },
 ] as const;
 
 const BACKTEST_BENCHMARKS = [
